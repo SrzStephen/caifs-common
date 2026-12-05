@@ -23,8 +23,13 @@ linux() {
     unzip kirocli.zip
 
     install -m 755 "kirocli/bin/kiro-cli" "${CAIFS_INSTALL_DIR}/bin/"
-    install -m 755 "kirocli/bin/kiro-cli-chat" "${CAIFS_INSTALL_DIR}/bin/"
-    install -m 755 "kirocli/bin/kiro-cli-term" "${CAIFS_INSTALL_DIR}/bin/"
+    # kiro-cli-chat and kiro-cli-term shipped up to 2.x but were removed in 3.x
+    # (3.3.0+ ships only kiro-cli), so only install them when present
+    for bin in kiro-cli-chat kiro-cli-term; do
+        if [ -f "kirocli/bin/${bin}" ]; then
+            install -m 755 "kirocli/bin/${bin}" "${CAIFS_INSTALL_DIR}/bin/"
+        fi
+    done
 
     caifs_install
 }
