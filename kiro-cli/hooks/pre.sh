@@ -17,8 +17,15 @@ linux() {
             ;;
     esac
 
-    echo "Downloading kiro-cli, this may take a while so curl progress is enabled"
-    curl --proto '=https' --tlsv1.2 -LSf "https://desktop-release.q.us-east-1.amazonaws.com/latest/kirocli-${ARCH}-linux.zip" -o 'kirocli.zip'
+    # Version from `caifs add kiro-cli==<version>`, else $KIRO_CLI_VERSION, else latest
+    VERSION="${TARGET_VERSION:-${KIRO_CLI_VERSION:-latest}}"
+    if [ "${VERSION}" != "latest" ] && ! echo "${VERSION}" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+        echo "Error: kiro-cli version must be 'latest' or a full version like '2.3.0' (got: '${VERSION}')" >&2
+        exit 1
+    fi
+
+    echo "Downloading kiro-cli ${VERSION}, this may take a while so curl progress is enabled"
+    curl --proto '=https' --tlsv1.2 -LSf "https://prod.download.cli.kiro.dev/stable/${VERSION}/kirocli-${ARCH}-linux.zip" -o 'kirocli.zip'
 
     unzip kirocli.zip
 
